@@ -1,0 +1,197 @@
+
+#include <iostream>
+#include <string>
+#include <iomanip>
+using namespace std;
+
+class hoa_don {
+private:
+    int ma_hd;
+    string ten_hang;
+    int so_luong;
+    double don_gia;
+
+public:
+    hoa_don();
+    hoa_don(int ma, string ten, int sl, double gia);
+
+    int lay_ma_hd() const;
+    string lay_ten_hang() const;
+    double tinh_tien() const;
+    void hien_thi() const;
+};
+
+hoa_don::hoa_don() : ma_hd(0), ten_hang(""), so_luong(0), don_gia(0) {}
+
+hoa_don::hoa_don(int ma, string ten, int sl, double gia)
+    : ma_hd(ma), ten_hang(ten), so_luong(sl), don_gia(gia) {}
+
+int hoa_don::lay_ma_hd() const {
+    return ma_hd;
+}
+
+string hoa_don::lay_ten_hang() const {
+    return ten_hang;
+}
+
+double hoa_don::tinh_tien() const {
+    return so_luong * don_gia;
+}
+
+void hoa_don::hien_thi() const {
+    cout << "Ma hoa don: " << ma_hd << endl;
+    cout << "Ten hang: " << ten_hang << endl;
+    cout << "So luong: " << so_luong << endl;
+    cout << "Don gia: " << fixed << setprecision(2) << don_gia << endl;
+    cout << "Thanh tien: " << tinh_tien() << endl;
+}
+
+class quan_ly {
+private:
+    hoa_don hd1, hd2, hd3;
+    bool co1, co2, co3;
+
+public:
+    quan_ly();
+    void menu();
+};
+
+quan_ly::quan_ly() : co1(false), co2(false), co3(false) {}
+
+void quan_ly::menu() {
+    int chon;
+
+    while (true) {
+        cout << "\n===== QUAN LY HOA DON =====\n";
+        cout << "1. Tao hoa don\n";
+        cout << "2. Hien thi hoa don\n";
+        cout << "3. Tim hoa don\n";
+        cout << "4. Xoa hoa don\n";
+        cout << "5. Tong doanh thu\n";
+        cout << "6. Thoat\n";
+        cout << "Chon: ";
+        cin >> chon;
+
+        switch (chon) {
+        case 1: {
+            int ma, sl;
+            string ten;
+            double gia;
+
+            cout << "Ma hoa don: ";
+            cin >> ma;
+            cout << "Ten hang: ";
+            cin >> ten;
+            cout << "So luong: ";
+            cin >> sl;
+            cout << "Don gia: ";
+            cin >> gia;
+
+            hoa_don hd(ma, ten, sl, gia);
+
+            if (!co1) {
+                hd1 = hd;
+                co1 = true;
+            }
+            else if (!co2) {
+                hd2 = hd;
+                co2 = true;
+            }
+            else if (!co3) {
+                hd3 = hd;
+                co3 = true;
+            }
+            else {
+                cout << "Danh sach da day!\n";
+                break;
+            }
+
+            cout << "Da tao hoa don!\n";
+            break;
+        }
+
+        case 2:
+            if (co1) hd1.hien_thi();
+            if (co2) hd2.hien_thi();
+            if (co3) hd3.hien_thi();
+            break;
+
+        case 3: {
+            int ma;
+            cout << "Nhap ma hoa don: ";
+            cin >> ma;
+
+            if (co1 && hd1.lay_ma_hd() == ma)
+                hd1.hien_thi();
+            else if (co2 && hd2.lay_ma_hd() == ma)
+                hd2.hien_thi();
+            else if (co3 && hd3.lay_ma_hd() == ma)
+                hd3.hien_thi();
+            else
+                cout << "Khong tim thay hoa don!\n";
+
+            break;
+        }
+
+        case 4: {
+            int ma;
+            cout << "Nhap ma hoa don can xoa: ";
+            cin >> ma;
+
+            if (co1 && hd1.lay_ma_hd() == ma) {
+                if (co2) {
+                    hd1 = hd2;
+                    if (co3) {
+                        hd2 = hd3;
+                        co3 = false;
+                    }
+                    else co2 = false;
+                }
+                else co1 = false;
+
+                cout << "Da xoa hoa don!\n";
+            }
+            else if (co2 && hd2.lay_ma_hd() == ma) {
+                if (co3) {
+                    hd2 = hd3;
+                    co3 = false;
+                }
+                else co2 = false;
+
+                cout << "Da xoa hoa don!\n";
+            }
+            else if (co3 && hd3.lay_ma_hd() == ma) {
+                co3 = false;
+                cout << "Da xoa hoa don!\n";
+            }
+            else cout << "Khong tim thay hoa don!\n";
+
+            break;
+        }
+
+        case 5: {
+            double tong = 0;
+
+            if (co1) tong += hd1.tinh_tien();
+            if (co2) tong += hd2.tinh_tien();
+            if (co3) tong += hd3.tinh_tien();
+
+            cout << "Tong doanh thu: "
+                 << fixed << setprecision(2) << tong << endl;
+            break;
+        }
+
+        case 6:
+            return;
+
+        default:
+            cout << "Lua chon khong hop le!\n";
+        }
+    }
+}
+
+int main() {
+    quan_ly q;
+    q.menu();
+    return 0;
+}
