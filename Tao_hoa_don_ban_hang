@@ -102,11 +102,11 @@ void quan_ly::menu() {
                 co3 = true;
             }
             else {
-                cout << "Danh sach da day!\n";
+                cout << "Danh sach het cho\n";
                 break;
             }
 
-            cout << "Da tao hoa don!\n";
+            cout << "da tao hoa don\n";
             break;
         }
 
@@ -128,7 +128,7 @@ void quan_ly::menu() {
             else if (co3 && hd3.lay_ma_hd() == ma)
                 hd3.hien_thi();
             else
-                cout << "Khong tim thay hoa don!\n";
+                cout << "Khong tim thay\n";
 
             break;
         }
@@ -149,7 +149,7 @@ void quan_ly::menu() {
                 }
                 else co1 = false;
 
-                cout << "Da xoa hoa don!\n";
+                cout << "Da xoa\n";
             }
             else if (co2 && hd2.lay_ma_hd() == ma) {
                 if (co3) {
@@ -158,13 +158,13 @@ void quan_ly::menu() {
                 }
                 else co2 = false;
 
-                cout << "Da xoa hoa don!\n";
+                cout << "Da xoa\n";
             }
             else if (co3 && hd3.lay_ma_hd() == ma) {
                 co3 = false;
-                cout << "Da xoa hoa don!\n";
+                cout << "Da xoa\n";
             }
-            else cout << "Khong tim thay hoa don!\n";
+            else cout << "Khong tim thay hoa don\n";
 
             break;
         }
@@ -185,7 +185,7 @@ void quan_ly::menu() {
             return;
 
         default:
-            cout << "Lua chon khong hop le!\n";
+            cout << "vui long chon dung\n";
         }
     }
 }
