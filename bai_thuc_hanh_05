@@ -1,1 +1,692 @@
+#include <iostream>
+#include <string>
+#include <vector>
+#include <memory>
+#include <fstream>
+#include <sstream>
+#include <iomanip>
+#include <stdexcept>
+#include <limits>
+using namespace std;
 
+class Vehicle {
+protected:
+    int vehicleID;
+    int entryTime;
+    int parkingDuration;
+
+public:
+    Vehicle(int id, int entry, int duration);
+    virtual ~Vehicle();
+
+    int getVehicleID() const;
+    int getEntryTime() const;
+    int getParkingDuration() const;
+
+    virtual double calculateFee() const = 0;
+    virtual void display() const = 0;
+    virtual string getType() const = 0;
+    virtual string toFileFormat() const = 0;
+};
+
+void kiemTraThongTinXe(int id, int entry, int duration) {
+    if (id <= 0)
+        throw invalid_argument("Ma xe phai lon hon 0!");
+    if (entry < 0 || entry > 23)
+        throw invalid_argument("Gio vao bai khong hop le!");
+    if (duration < 1 || duration > 23)
+        throw invalid_argument("Thoi luong do phai tu 1 den 23 gio!");
+}
+
+double tinhPhi(double donGia, int gioVao, int soGio) {
+    double tong = 0;
+
+    for (int i = 0; i < soGio; i++) {
+        int gioHienTai = (gioVao + i) % 24;
+        bool caoDiem = (gioHienTai >= 7 && gioHienTai < 9) ||
+                       (gioHienTai >= 17 && gioHienTai < 19);
+
+        if (caoDiem && i < 2)
+            tong += donGia * 1.30;
+        else if (!caoDiem && i < 2)
+            tong += donGia * 0.95;
+        else if (!caoDiem && i >= 2)
+            tong += donGia * 0.90;
+        else
+            tong += donGia;
+    }
+
+    return tong;
+}
+
+Vehicle::Vehicle(int id, int entry, int duration) {
+    kiemTraThongTinXe(id, entry, duration);
+    vehicleID = id;
+    entryTime = entry;
+    parkingDuration = duration;
+}
+
+Vehicle::~Vehicle() {
+}
+
+int Vehicle::getVehicleID() const {
+    return vehicleID;
+}
+
+int Vehicle::getEntryTime() const {
+    return entryTime;
+}
+
+int Vehicle::getParkingDuration() const {
+    return parkingDuration;
+}
+
+class Car : public Vehicle {
+private:
+    int numberOfSeats;
+
+public:
+    Car(int id, int entry, int duration, int seats);
+    double calculateFee() const override;
+    void display() const override;
+    string getType() const override;
+    string toFileFormat() const override;
+};
+
+Car::Car(int id, int entry, int duration, int seats)
+    : Vehicle(id, entry, duration) {
+    if (seats <= 0)
+        throw invalid_argument("So cho ngoi phai lon hon 0!");
+    numberOfSeats = seats;
+}
+
+double Car::calculateFee() const {
+    return tinhPhi(6.00, entryTime, parkingDuration);
+}
+
+void Car::display() const {
+    cout << "\nMa xe: " << vehicleID;
+    cout << "\nLoai xe: Car";
+    cout << "\nGio vao bai: " << entryTime;
+    cout << "\nThoi gian do: " << parkingDuration << " gio";
+    cout << "\nSo cho ngoi: " << numberOfSeats;
+    cout << "\nPhi do xe: $" << fixed << setprecision(2) << calculateFee() << endl;
+}
+
+string Car::getType() const {
+    return "Car";
+}
+
+string Car::toFileFormat() const {
+    ostringstream out;
+    out << "CAR " << vehicleID << " " << entryTime << " "
+        << parkingDuration << " " << numberOfSeats;
+    return out.str();
+}
+
+class Motorcycle : public Vehicle {
+private:
+    int engineCapacity;
+
+public:
+    Motorcycle(int id, int entry, int duration, int cc);
+    double calculateFee() const override;
+    void display() const override;
+    string getType() const override;
+    string toFileFormat() const override;
+};
+
+Motorcycle::Motorcycle(int id, int entry, int duration, int cc)
+    : Vehicle(id, entry, duration) {
+    if (cc <= 0)
+        throw invalid_argument("Dung tich xi-lanh phai lon hon 0!");
+    engineCapacity = cc;
+}
+
+double Motorcycle::calculateFee() const {
+    return tinhPhi(4.00, entryTime, parkingDuration);
+}
+
+void Motorcycle::display() const {
+    cout << "\nMa xe: " << vehicleID;
+    cout << "\nLoai xe: Motorcycle";
+    cout << "\nGio vao bai: " << entryTime;
+    cout << "\nThoi gian do: " << parkingDuration << " gio";
+    cout << "\nDung tich xi-lanh: " << engineCapacity << " cc";
+    cout << "\nPhi do xe: $" << fixed << setprecision(2) << calculateFee() << endl;
+}
+
+string Motorcycle::getType() const {
+    return "Motorcycle";
+}
+
+string Motorcycle::toFileFormat() const {
+    ostringstream out;
+    out << "MOTORCYCLE " << vehicleID << " " << entryTime << " "
+        << parkingDuration << " " << engineCapacity;
+    return out.str();
+}
+
+class Bicycle : public Vehicle {
+private:
+    bool isElectric;
+
+public:
+    Bicycle(int id, int entry, int duration, bool electric);
+    double calculateFee() const override;
+    void display() const override;
+    string getType() const override;
+    string toFileFormat() const override;
+};
+
+Bicycle::Bicycle(int id, int entry, int duration, bool electric)
+    : Vehicle(id, entry, duration) {
+    isElectric = electric;
+}
+
+double Bicycle::calculateFee() const {
+    return tinhPhi(2.00, entryTime, parkingDuration);
+}
+
+void Bicycle::display() const {
+    cout << "\nMa xe: " << vehicleID;
+    cout << "\nLoai xe: Bicycle";
+    cout << "\nGio vao bai: " << entryTime;
+    cout << "\nThoi gian do: " << parkingDuration << " gio";
+    cout << "\nLoai xe dap: " << (isElectric ? "Xe dap dien" : "Xe dap thuong");
+    cout << "\nPhi do xe: $" << fixed << setprecision(2) << calculateFee() << endl;
+}
+
+string Bicycle::getType() const {
+    return "Bicycle";
+}
+
+string Bicycle::toFileFormat() const {
+    ostringstream out;
+    out << "BICYCLE " << vehicleID << " " << entryTime << " "
+        << parkingDuration << " " << (isElectric ? 1 : 0);
+    return out.str();
+}
+
+class ParkingLot {
+private:
+    int parkID;
+    char size;
+    int capacity;
+    vector<unique_ptr<Vehicle> > vehicles;
+
+public:
+    ParkingLot(int id = 0, char s = 'S');
+
+    int getParkID() const;
+    char getSize() const;
+    bool addVehicle(unique_ptr<Vehicle> v);
+    bool removeVehicle(int vID);
+    void display() const;
+    void displayVehicles() const;
+    void listByType(const string &type) const;
+    double totalFee() const;
+    int getVehicleCount() const;
+    const vector<unique_ptr<Vehicle> >& getVehicles() const;
+};
+
+ParkingLot::ParkingLot(int id, char s) {
+    if (id <= 0)
+        throw invalid_argument("Ma bai do phai lon hon 0!");
+
+    if (s == 's') s = 'S';
+    if (s == 'm') s = 'M';
+    if (s == 'l') s = 'L';
+
+    if (s != 'S' && s != 'M' && s != 'L')
+        throw invalid_argument("Kich thuoc bai chi duoc la S, M hoac L!");
+
+    parkID = id;
+    size = s;
+
+    if (size == 'S') capacity = 1;
+    else if (size == 'M') capacity = 2;
+    else capacity = 3;
+}
+
+int ParkingLot::getParkID() const {
+    return parkID;
+}
+
+char ParkingLot::getSize() const {
+    return size;
+}
+
+bool ParkingLot::addVehicle(unique_ptr<Vehicle> v) {
+    if (!v)
+        throw invalid_argument("Phuong tien khong hop le!");
+
+    for (size_t i = 0; i < vehicles.size(); i++) {
+        if (vehicles[i]->getVehicleID() == v->getVehicleID()) {
+            cout << "Ma xe da ton tai trong bai nay!\n";
+            return false;
+        }
+    }
+
+    vehicles.push_back(move(v));
+    cout << "Them xe thanh cong!\n";
+    return true;
+}
+
+bool ParkingLot::removeVehicle(int vID) {
+    for (size_t i = 0; i < vehicles.size(); i++) {
+        if (vehicles[i]->getVehicleID() == vID) {
+            vehicles.erase(vehicles.begin() + i);
+            cout << "Da xoa xe khoi bai!\n";
+            return true;
+        }
+    }
+
+    cout << "Khong tim thay xe!\n";
+    return false;
+}
+
+void ParkingLot::display() const {
+    cout << "\nMa bai: " << parkID;
+    cout << "\nKich thuoc bai: " << size;
+    cout << "\nSuc chua ban dau: " << capacity;
+    cout << "\nSo xe dang do: " << vehicles.size() << endl;
+
+    displayVehicles();
+}
+
+void ParkingLot::displayVehicles() const {
+    if (vehicles.empty()) {
+        cout << "Bai chua co xe.\n";
+        return;
+    }
+
+    for (size_t i = 0; i < vehicles.size(); i++) {
+        cout << "\n--- Xe thu " << i + 1 << " ---";
+        vehicles[i]->display();
+    }
+}
+
+void ParkingLot::listByType(const string &type) const {
+    bool found = false;
+
+    for (size_t i = 0; i < vehicles.size(); i++) {
+        if (vehicles[i]->getType() == type) {
+            vehicles[i]->display();
+            found = true;
+        }
+    }
+
+    if (!found)
+        cout << "Khong co xe thuoc loai nay trong bai.\n";
+}
+
+double ParkingLot::totalFee() const {
+    double total = 0;
+
+    for (size_t i = 0; i < vehicles.size(); i++)
+        total += vehicles[i]->calculateFee();
+
+    return total;
+}
+
+int ParkingLot::getVehicleCount() const {
+    return static_cast<int>(vehicles.size());
+}
+
+const vector<unique_ptr<Vehicle> >& ParkingLot::getVehicles() const {
+    return vehicles;
+}
+
+// ==================== LOP SYSTEMINTERFACE ====================
+class SystemInterface {
+private:
+    vector<ParkingLot> parkingLots;
+
+    int findLot(int id) const;
+
+public:
+    void loadFromFile(const string &filename);
+    void saveToFile(const string &filename) const;
+    void runMenu();
+};
+
+int SystemInterface::findLot(int id) const {
+    for (size_t i = 0; i < parkingLots.size(); i++) {
+        if (parkingLots[i].getParkID() == id)
+            return static_cast<int>(i);
+    }
+
+    return -1;
+}
+
+void SystemInterface::loadFromFile(const string &filename) {
+    ifstream fin(filename.c_str());
+
+    if (!fin)
+        throw runtime_error("Khong the mo tep ParkingLotInfo.txt!");
+
+    vector<ParkingLot> danhSachMoi;
+    string line;
+    int currentLotIndex = -1;
+
+    while (getline(fin, line)) {
+        if (line.empty())
+            continue;
+
+        istringstream in(line);
+        string loai;
+        in >> loai;
+
+        if (loai == "PARKING_LOT") {
+            int id;
+            char s;
+            if (!(in >> id >> s))
+                throw runtime_error("Du lieu PARKING_LOT trong file bi sai!");
+
+            danhSachMoi.push_back(ParkingLot(id, s));
+            currentLotIndex = static_cast<int>(danhSachMoi.size()) - 1;
+        }
+        else if (loai == "CAR" || loai == "MOTORCYCLE" || loai == "BICYCLE") {
+            if (currentLotIndex == -1)
+                throw runtime_error("Xe xuat hien truoc khi khai bao bai do!");
+
+            int id, entry, duration, thuocTinh;
+            if (!(in >> id >> entry >> duration >> thuocTinh))
+                throw runtime_error("Du lieu phuong tien trong file bi sai!");
+
+            if (loai == "CAR") {
+                danhSachMoi[currentLotIndex].addVehicle(
+                    make_unique<Car>(id, entry, duration, thuocTinh)
+                );
+            }
+            else if (loai == "MOTORCYCLE") {
+                danhSachMoi[currentLotIndex].addVehicle(
+                    make_unique<Motorcycle>(id, entry, duration, thuocTinh)
+                );
+            }
+            else {
+                if (thuocTinh != 0 && thuocTinh != 1)
+                    throw runtime_error("Du lieu xe dap dien trong file khong hop le!");
+
+                danhSachMoi[currentLotIndex].addVehicle(
+                    make_unique<Bicycle>(id, entry, duration, thuocTinh == 1)
+                );
+            }
+        }
+        else {
+            throw runtime_error("Khong nhan dien duoc dong du lieu trong file!");
+        }
+    }
+
+    if (fin.bad())
+        throw runtime_error("Loi khi doc tep du lieu!");
+
+    parkingLots = move(danhSachMoi);
+    cout << "Doc du lieu tu file thanh cong!\n";
+}
+
+void SystemInterface::saveToFile(const string &filename) const {
+    ofstream fout(filename.c_str());
+
+    if (!fout)
+        throw runtime_error("Khong the mo tep ParkingLotInfo.txt!");
+
+    for (size_t i = 0; i < parkingLots.size(); i++) {
+        fout << "PARKING_LOT " << parkingLots[i].getParkID()
+             << " " << parkingLots[i].getSize() << "\n";
+
+        const vector<unique_ptr<Vehicle> > &dsXe = parkingLots[i].getVehicles();
+
+        for (size_t j = 0; j < dsXe.size(); j++)
+            fout << dsXe[j]->toFileFormat() << "\n";
+    }
+
+    if (!fout)
+        throw runtime_error("Loi khi ghi tep ParkingLotInfo.txt!");
+
+    cout << "Luu du lieu vao file thanh cong!\n";
+}
+
+void SystemInterface::runMenu() {
+    int choice;
+
+    do {
+        cout << "\n========== HE THONG QUAN LY BAI DO XE ==========\n";
+        cout << "1. Tao bai do xe moi\n";
+        cout << "2. Them xe vao bai do\n";
+        cout << "3. Xoa mot bai do xe\n";
+        cout << "4. Lay xe ra khoi bai do\n";
+        cout << "5. Hien thi danh sach tat ca bai do xe\n";
+        cout << "6. Hien thi danh sach xe theo bai cu the\n";
+        cout << "7. Liet ke xe theo loai phuong tien\n";
+        cout << "8. Tom tat phi do xe trung binh\n";
+        cout << "9. Doc du lieu tu tep\n";
+        cout << "10. Xuat du lieu ra tep va thoat\n";
+        cout << "Lua chon cua ban: ";
+
+        try {
+            if (!(cin >> choice)) {
+                cin.clear();
+                cin.ignore(numeric_limits<streamsize>::max(), '\n');
+                throw invalid_argument("Du lieu nhap vao khong hop le!");
+            }
+
+            if (choice == 1) {
+                int id;
+                char s;
+
+                cout << "Nhap ma bai do: ";
+                if (!(cin >> id))
+                    throw invalid_argument("Ma bai do khong hop le!");
+
+                if (findLot(id) != -1) {
+                    cout << "Ma bai do da ton tai!\n";
+                    continue;
+                }
+
+                cout << "Nhap kich thuoc bai (S/M/L): ";
+                if (!(cin >> s))
+                    throw invalid_argument("Kich thuoc bai khong hop le!");
+
+                parkingLots.push_back(ParkingLot(id, s));
+                cout << "Tao bai do thanh cong!\n";
+            }
+            else if (choice == 2) {
+                int id;
+                cout << "Nhap ma bai do muon them xe: ";
+                if (!(cin >> id))
+                    throw invalid_argument("Ma bai do khong hop le!");
+
+                int index = findLot(id);
+                if (index == -1) {
+                    cout << "Khong tim thay bai do!\n";
+                    continue;
+                }
+
+                int loai, vehicleID, entry, duration;
+
+                cout << "\nChon loai xe:\n";
+                cout << "1. Car\n2. Motorcycle\n3. Bicycle\n";
+                cout << "Lua chon: ";
+                if (!(cin >> loai))
+                    throw invalid_argument("Loai xe khong hop le!");
+
+                cout << "Nhap ma xe: ";
+                if (!(cin >> vehicleID))
+                    throw invalid_argument("Ma xe khong hop le!");
+
+                cout << "Nhap gio vao bai (0-23): ";
+                if (!(cin >> entry))
+                    throw invalid_argument("Gio vao bai khong hop le!");
+
+                cout << "Nhap thoi gian do (1-23 gio): ";
+                if (!(cin >> duration))
+                    throw invalid_argument("Thoi luong do khong hop le!");
+
+                kiemTraThongTinXe(vehicleID, entry, duration);
+
+                if (loai == 1) {
+                    int seats;
+                    cout << "Nhap so cho ngoi: ";
+                    if (!(cin >> seats))
+                        throw invalid_argument("So cho ngoi khong hop le!");
+
+                    parkingLots[index].addVehicle(
+                        make_unique<Car>(vehicleID, entry, duration, seats)
+                    );
+                }
+                else if (loai == 2) {
+                    int cc;
+                    cout << "Nhap dung tich xi-lanh (cc): ";
+                    if (!(cin >> cc))
+                        throw invalid_argument("Dung tich xi-lanh khong hop le!");
+
+                    parkingLots[index].addVehicle(
+                        make_unique<Motorcycle>(vehicleID, entry, duration, cc)
+                    );
+                }
+                else if (loai == 3) {
+                    int electric;
+                    cout << "Xe dap dien? (1: Co, 0: Khong): ";
+                    if (!(cin >> electric))
+                        throw invalid_argument("Lua chon xe dap khong hop le!");
+
+                    if (electric != 0 && electric != 1)
+                        throw invalid_argument("Lua chon xe dap chi duoc la 0 hoac 1!");
+
+                    parkingLots[index].addVehicle(
+                        make_unique<Bicycle>(vehicleID, entry, duration, electric == 1)
+                    );
+                }
+                else {
+                    throw invalid_argument("Loai xe chi duoc chon tu 1 den 3!");
+                }
+            }
+            else if (choice == 3) {
+                int id;
+                cout << "Nhap ma bai do can xoa: ";
+                if (!(cin >> id))
+                    throw invalid_argument("Ma bai do khong hop le!");
+
+                int index = findLot(id);
+                if (index == -1)
+                    cout << "Khong tim thay bai do!\n";
+                else {
+                    parkingLots.erase(parkingLots.begin() + index);
+                    cout << "Da xoa bai do!\n";
+                }
+            }
+            else if (choice == 4) {
+                int id, vehicleID;
+
+                cout << "Nhap ma bai do: ";
+                if (!(cin >> id))
+                    throw invalid_argument("Ma bai do khong hop le!");
+
+                int index = findLot(id);
+                if (index == -1) {
+                    cout << "Khong tim thay bai do!\n";
+                    continue;
+                }
+
+                cout << "Nhap ma xe can lay ra: ";
+                if (!(cin >> vehicleID))
+                    throw invalid_argument("Ma xe khong hop le!");
+
+                parkingLots[index].removeVehicle(vehicleID);
+            }
+            else if (choice == 5) {
+                if (parkingLots.empty())
+                    cout << "He thong chua co bai do nao.\n";
+                else {
+                    for (size_t i = 0; i < parkingLots.size(); i++) {
+                        cout << "\n========== BAI DO " << i + 1 << " ==========";
+                        parkingLots[i].display();
+                    }
+                }
+            }
+            else if (choice == 6) {
+                int id;
+                cout << "Nhap ma bai do: ";
+                if (!(cin >> id))
+                    throw invalid_argument("Ma bai do khong hop le!");
+
+                int index = findLot(id);
+                if (index == -1)
+                    cout << "Khong tim thay bai do!\n";
+                else
+                    parkingLots[index].displayVehicles();
+            }
+            else if (choice == 7) {
+                int loai;
+                string type;
+
+                cout << "Chon loai phuong tien:\n";
+                cout << "1. Car\n2. Motorcycle\n3. Bicycle\n";
+                cout << "Lua chon: ";
+                if (!(cin >> loai))
+                    throw invalid_argument("Loai xe khong hop le!");
+
+                if (loai == 1) type = "Car";
+                else if (loai == 2) type = "Motorcycle";
+                else if (loai == 3) type = "Bicycle";
+                else throw invalid_argument("Loai xe chi duoc chon tu 1 den 3!");
+
+                for (size_t i = 0; i < parkingLots.size(); i++) {
+                    cout << "\nBai do ma " << parkingLots[i].getParkID() << ":\n";
+                    parkingLots[i].listByType(type);
+                }
+            }
+            else if (choice == 8) {
+                double total = 0;
+                int count = 0;
+
+                for (size_t i = 0; i < parkingLots.size(); i++) {
+                    total += parkingLots[i].totalFee();
+                    count += parkingLots[i].getVehicleCount();
+                }
+
+                if (count == 0)
+                    cout << "Chua co xe de tinh phi trung binh.\n";
+                else
+                    cout << "Phi do xe trung binh: $"
+                         << fixed << setprecision(2)
+                         << total / count << endl;
+            }
+            else if (choice == 9) {
+                loadFromFile("ParkingLotInfo.txt");
+            }
+            else if (choice == 10) {
+                saveToFile("ParkingLotInfo.txt");
+                cout << "Dang thoat chuong trinh...\n";
+            }
+            else {
+                cout << "Lua chon khong hop le!\n";
+            }
+        }
+        catch (const exception &e) {
+            cout << "[LOI HE THONG]: " << e.what() << "\n";
+            if (cin.fail()) {
+                cin.clear();
+                cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            }
+        }
+
+    } while (choice != 10);
+}
+
+int main() {
+    SystemInterface system;
+
+    try {
+        system.loadFromFile("ParkingLotInfo.txt");
+    }
+    catch (const exception &e) {
+        cout << "[THONG BAO]: " << e.what() << "\n";
+        cout << "He thong se bat dau voi danh sach bai do rong.\n";
+    }
+
+    system.runMenu();
+    return 0;
+}
